@@ -1,0 +1,64 @@
+services:
+
+  prometheus:
+    build:
+      context: ./prometheus
+      dockerfile: dockerfile
+    user: root # required for data persistence
+    ports:
+      - "9090:9090"
+    volumes:
+      - prometheus_data:/prometheus
+
+  loki:
+    build:
+      context: ./loki
+      dockerfile: dockerfile
+    user: root # required for data persistence
+    ports:
+      - "3100:3100"
+    volumes:
+      - loki_data:/loki
+
+  alloy:
+    build:
+      context: ./alloy
+      dockerfile: dockerfile
+    user: root # required for data persistence
+    ports:
+      - "4317:4317"   # grpc server for OTLP ingest
+      - "4318:4318"   # http server for OTLP ingest
+      - "12345:12345" # alloy debugging UI
+    volumes:
+      - alloy_data:/var/lib/alloy/data
+    environment:
+      - LOKI_INTERNAL_URL=http://loki:3100
+      - PROMETHEUS_INTERNAL_URL=http://prometheus:9090
+    depends_on:
+      - loki
+      - prometheus
+
+  grafana:
+    build:
+      context: ./grafana
+      dockerfile: dockerfile
+    ports:
+      - "3000:3000"
+    volumes:
+      - grafana_data:/var/lib/grafana
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=yourpassword123
+      - GF_DEFAULT_INSTANCE_NAME=Grafana
+      - GF_INSTALL_PLUGINS=grafana-clock-panel,grafana-piechart-panel
+      - LOKI_INTERNAL_URL=http://loki:3100
+      - PROMETHEUS_INTERNAL_URL=http://prometheus:9090
+    depends_on:
+      - loki
+      - prometheus
+
+volumes:
+  prometheus_data:
+  loki_data:
+  alloy_data:
+  grafana_data:

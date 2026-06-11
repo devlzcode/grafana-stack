@@ -1,0 +1,20 @@
+global:
+  scrape_interval: 15s # Default scrape interval
+  evaluation_interval: 15s
+
+scrape_configs:
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']
+
+  # Note: Alloy pushes its own metrics (and any OTLP metrics it receives)
+  # to Prometheus via remote write, so it does not need to be scraped here.
+
+  #  ? TODO: add your services here
+  # - job_name: 'your-job-name'
+  #   scheme: https
+  #   static_configs:
+  #     - targets: ['URL_GOES_HERE']
+  #   basic_auth:
+  #     username: HTTP_AUTH_USERNAME_GOES_HERE
+  #     password: HTTP_AUTH_PASSWORD_GOES_HERE

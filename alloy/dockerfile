@@ -1,0 +1,13 @@
+ARG VERSION=v1.9.2
+
+FROM grafana/alloy:${VERSION}
+
+# Copy the Alloy configuration file to the container
+COPY config.alloy /etc/alloy/config.alloy
+
+# Command to run Alloy
+# - the http server (:12345) serves the Alloy debugging UI and /metrics
+CMD ["run", \
+     "--server.http.listen-addr=0.0.0.0:12345", \
+     "--storage.path=/var/lib/alloy/data", \
+     "/etc/alloy/config.alloy"]

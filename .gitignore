@@ -1,0 +1,9 @@
+# OS
+.DS_Store
+
+# editors
+.vscode/
+.idea/
+
+# local data
+*.log

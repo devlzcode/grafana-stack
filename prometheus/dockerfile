@@ -1,0 +1,12 @@
+ARG VERSION=v3.4.1
+
+FROM prom/prometheus:${VERSION}
+
+# Copy the prometheus.yml configuration file to the container
+COPY prometheus.yml /etc/prometheus/prometheus.yml
+
+# --web.enable-remote-write-receiver lets Alloy push OTLP metrics
+# to Prometheus via the remote write API (/api/v1/write)
+CMD ["--config.file=/etc/prometheus/prometheus.yml", \
+     "--storage.tsdb.path=/prometheus", \
+     "--web.enable-remote-write-receiver"]
